@@ -6,7 +6,7 @@ const LANGS = {
   english: 'simple, clear English',
   hindi: 'Hindi written in Devanagari script, simple everyday words',
 };
-const langName = (l) => LANGS[l] || LANGS.hinglish;
+const langName = (l) => (Object.hasOwn(LANGS, l) ? LANGS[l] : LANGS.hinglish);
 
 async function gemini({ system, contents, json = false, schema, temperature = 0.7, maxOutputTokens = 2048 }) {
   if (process.env.MOCK === '1') return require('./_mock').mock({ contents, json });
@@ -42,7 +42,7 @@ function readBody(req) {
 // Keep the free key safe from abuse: cap size of what we accept.
 function cleanMessages(list) {
   if (!Array.isArray(list)) return [];
-  return list.slice(-60).map((m) => ({
+  return list.filter((m) => m && typeof m === 'object').slice(-60).map((m) => ({
     role: m.role === 'model' ? 'model' : 'user',
     text: String(m.text || '').slice(0, 2500),
   }));

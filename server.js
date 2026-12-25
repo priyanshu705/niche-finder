@@ -1,12 +1,13 @@
 // Tiny local dev server. On Vercel this file is not used (api/ and public/ are served natively).
 const http = require('http'), fs = require('fs'), path = require('path');
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000, HOST = '127.0.0.1'; // this computer only
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const PUBLIC = path.join(__dirname, 'public');
 const routes = { '/api/chat': require('./api/chat'), '/api/report': require('./api/report') };
 
 http.createServer((req, res) => {
   const url = req.url.split('?')[0];
-  if (routes[url]) {
+  if (Object.hasOwn(routes, url)) {
     let raw = '';
     req.on('data', (c) => (raw += c));
     req.on('end', async () => {
@@ -17,8 +18,9 @@ http.createServer((req, res) => {
     });
     return;
   }
-  const file = path.join(__dirname, 'public', url === '/' ? 'index.html' : url);
-  if (!file.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(file)) { res.statusCode = 404; return res.end('Not found'); }
+  const file = path.join(PUBLIC, url === '/' ? 'index.html' : url);
+  // Only real files inside public/: a folder would crash the read stream and stop the server.
+  if (!file.startsWith(PUBLIC + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) { res.statusCode = 404; return res.end('Not found'); }
   res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
   fs.createReadStream(file).pipe(res);
-}).listen(PORT, () => console.log('Niche Finder on http://localhost:' + PORT + (process.env.MOCK === '1' ? ' (MOCK mode)' : '')));
+}).listen(PORT, HOST, () => console.log('Niche Finder on http://localhost:' + PORT + (process.env.MOCK === '1' ? ' (MOCK mode)' : '')));

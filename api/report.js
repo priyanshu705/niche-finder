@@ -41,7 +41,7 @@ Return only JSON.`;
 }
 
 function score(r) {
-  const n = (r.niches || []).map((x) => {
+  const n = r.niches.map((x) => {
     const s = x.scores || {};
     const clamp = (v) => Math.max(1, Math.min(10, Number(v) || 1));
     const sc = { love: clamp(s.love), good_at: clamp(s.good_at), needs: clamp(s.needs), paid: clamp(s.paid) };
@@ -82,7 +82,8 @@ module.exports = async (req, res) => {
     });
     let r;
     try { r = JSON.parse(text); } catch { throw new Error('The AI returned an unreadable report. Please try again.'); }
-    if (!Array.isArray(r.niches) || r.niches.length < 1) throw new Error('The AI report was incomplete. Please try again.');
+    if (r && Array.isArray(r.niches)) r.niches = r.niches.filter((x) => x && x.name);
+    if (!r || !Array.isArray(r.niches) || r.niches.length < 1) throw new Error('The AI report was incomplete. Please try again.');
     r = score(r);
     await save(r, body);
     return res.status(200).json({ report: r });

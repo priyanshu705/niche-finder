@@ -3,5 +3,5 @@
   "version": "0.1.0",
   "private": true,
   "description": "AI chat interview that finds a person's niche and builds report, PPT and workbook",
-  "scripts": { "dev": "node server.js", "dev:mock": "MOCK=1 node server.js" }
+  "scripts": { "dev": "node server.js", "dev:mock": "node dev-mock.js" }
 }
