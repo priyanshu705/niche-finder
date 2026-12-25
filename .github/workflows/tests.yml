@@ -3,7 +3,6 @@ name: tests
 # API and browser tests against the app in test mode (no API key needed).
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
